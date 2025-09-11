@@ -6,12 +6,15 @@ import {
   Switch,
   TouchableOpacity,
   Alert,
-  Slider,
+  Linking,
+  Platform,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Slider from '@react-native-community/slider';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { globalStyles } from '../styles/globalStyles';
@@ -21,20 +24,37 @@ import FeedbackService from '../services/FeedbackService';
 import AnalyticsService from '../services/AnalyticsService';
 import AchievementService from '../services/AchievementService';
 
+const { width } = Dimensions.get('window');
+
 const SettingsScreen = () => {
   const { theme, isDark, toggleTheme } = useTheme();
   const { currentLanguage, toggleLanguage } = useLanguage();
   const styles = globalStyles(theme);
 
   const [settings, setSettings] = useState({
+    // Aparência
     hapticFeedback: true,
     soundEffects: true,
     notifications: true,
-    analytics: true,
     autoTheme: false,
     animationSpeed: 1,
     particleEffects: true,
     glassmorphism: true,
+    
+    // Privacidade e Segurança
+    analytics: true,
+    crashReports: true,
+    biometricAuth: false,
+    dataEncryption: true,
+    
+    // Performance
+    highPerformance: false,
+    backgroundSync: true,
+    cacheImages: true,
+    
+    // Desenvolvedor
+    debugMode: false,
+    showPerformanceMetrics: false,
   });
 
   const [achievements, setAchievements] = useState({});
@@ -106,11 +126,19 @@ const SettingsScreen = () => {
                 hapticFeedback: true,
                 soundEffects: true,
                 notifications: true,
-                analytics: true,
                 autoTheme: false,
                 animationSpeed: 1,
                 particleEffects: true,
                 glassmorphism: true,
+                analytics: true,
+                crashReports: true,
+                biometricAuth: false,
+                dataEncryption: true,
+                highPerformance: false,
+                backgroundSync: true,
+                cacheImages: true,
+                debugMode: false,
+                showPerformanceMetrics: false,
               });
               setAchievements({});
               setUsageStats({});
@@ -129,13 +157,84 @@ const SettingsScreen = () => {
         settings,
         achievements,
         usageStats,
+        deviceInfo: {
+          platform: Platform.OS,
+          version: Platform.Version,
+          screenWidth: width,
+        },
+        appInfo: {
+          version: '1.0.0',
+          buildNumber: '1',
+        },
         exportDate: new Date().toISOString(),
       };
       
       console.log('Exported Data:', JSON.stringify(data, null, 2));
-      Alert.alert('📤 Dados Exportados', 'Verifique o console para os dados exportados');
+      Alert.alert('📤 Dados Exportados', 'Dados exportados com sucesso!\nVerifique o console para detalhes.');
+      
+      // Track export event
+      AnalyticsService.trackEvent('settings_data_export', { timestamp: new Date().toISOString() });
     } catch (error) {
-      Alert.alert('❌ Erro', 'Falha ao exportar dados');
+      Alert.alert('❌ Erro', 'Falha ao exportar dados: ' + error.message);
+    }
+  };
+
+  const resetToDefaults = () => {
+    Alert.alert(
+      '🔄 Restaurar Padrões',
+      'Isso irá restaurar todas as configurações para os valores padrão. Continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Restaurar',
+          style: 'destructive',
+          onPress: () => {
+            const defaultSettings = {
+              hapticFeedback: true,
+              soundEffects: true,
+              notifications: true,
+              autoTheme: false,
+              animationSpeed: 1,
+              particleEffects: true,
+              glassmorphism: true,
+              analytics: true,
+              crashReports: true,
+              biometricAuth: false,
+              dataEncryption: true,
+              highPerformance: false,
+              backgroundSync: true,
+              cacheImages: true,
+              debugMode: false,
+              showPerformanceMetrics: false,
+            };
+            setSettings(defaultSettings);
+            AsyncStorage.setItem('app_settings', JSON.stringify(defaultSettings));
+            Alert.alert('✅ Sucesso', 'Configurações restauradas!');
+          },
+        },
+      ]
+    );
+  };
+
+  const openPrivacyPolicy = () => {
+    Alert.alert(
+      '🔒 Política de Privacidade',
+      'Este app respeita sua privacidade. Coletamos apenas dados necessários para melhorar sua experiência.',
+      [
+        { text: 'OK', style: 'default' },
+        { text: 'Mais Informações', onPress: () => Linking.openURL('https://github.com/PedroLeoo07') }
+      ]
+    );
+  };
+
+  const getAppVersion = () => '1.0.0 (Build 1)';
+  const getDeviceInfo = () => `${Platform.OS} ${Platform.Version}`;
+  const getStorageUsed = async () => {
+    try {
+      const keys = await AsyncStorage.getAllKeys();
+      return `${keys.length} itens armazenados`;
+    } catch {
+      return 'N/A';
     }
   };
 
@@ -148,73 +247,208 @@ const SettingsScreen = () => {
     type = 'switch',
     min = 0,
     max = 2,
-    step = 0.1 
+    step = 0.1,
+    disabled = false,
+    badge = null,
+    onPress = null
   }) => (
-    <View style={[styles.card, { marginBottom: 16 }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
+    <TouchableOpacity 
+      style={[
+        styles.card, 
+        { 
+          marginBottom: 12, 
+          opacity: disabled ? 0.6 : 1,
+          borderLeftWidth: 3,
+          borderLeftColor: value ? theme.colors.primary : theme.colors.border
+        }
+      ]}
+      onPress={onPress}
+      disabled={!onPress && !onValueChange}
+      activeOpacity={0.8}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 }}>
+        <View style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: theme.colors.surface,
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginRight: 12
+        }}>
+          <Ionicons name={icon} size={22} color={theme.colors.primary} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+            <Text style={[styles.subtitle, { marginBottom: 0, fontSize: 16, fontWeight: '600' }]}>
+              {title}
+            </Text>
+            {badge && (
+              <View style={{
+                backgroundColor: theme.colors.accent,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+                borderRadius: 12,
+                marginLeft: 8
+              }}>
+                <Text style={{ color: 'white', fontSize: 10, fontWeight: 'bold' }}>
+                  {badge}
+                </Text>
+              </View>
+            )}
+          </View>
+          <Text style={[styles.text, { fontSize: 13, color: theme.colors.textSecondary, lineHeight: 18 }]}>
+            {description}
+          </Text>
+        </View>
+      </View>
+      
+      {onValueChange && (
+        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', marginTop: 8 }}>
+          {type === 'switch' ? (
+            <Switch
+              value={value}
+              onValueChange={onValueChange}
+              trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
+              thumbColor={value ? theme.colors.text : theme.colors.textSecondary}
+              disabled={disabled}
+            />
+          ) : (
+            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+              <Slider
+                style={{ flex: 1, marginRight: 16 }}
+                minimumValue={min}
+                maximumValue={max}
+                step={step}
+                value={value}
+                onValueChange={onValueChange}
+                minimumTrackTintColor={theme.colors.primary}
+                maximumTrackTintColor={theme.colors.border}
+                thumbStyle={{ backgroundColor: theme.colors.primary }}
+                disabled={disabled}
+              />
+              <Text style={[styles.text, { minWidth: 50, textAlign: 'right', fontWeight: 'bold' }]}>
+                {value.toFixed(1)}x
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+      
+      {onPress && (
+        <View style={{ position: 'absolute', top: 16, right: 16 }}>
+          <Ionicons name="chevron-forward" size={20} color={theme.colors.textSecondary} />
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+
+  const SectionHeader = ({ title, icon, subtitle }) => (
+    <View style={{ marginBottom: 16, marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
         <Ionicons name={icon} size={24} color={theme.colors.primary} />
-        <Text style={[styles.subtitle, { marginLeft: 12, marginBottom: 0 }]}>
+        <Text style={[styles.title, { 
+          fontSize: 20, 
+          textAlign: 'left', 
+          marginBottom: 0, 
+          marginLeft: 12,
+          fontWeight: '700'
+        }]}>
           {title}
         </Text>
       </View>
-      
-      <Text style={[styles.text, { marginBottom: 12, fontSize: 14 }]}>
-        {description}
-      </Text>
-      
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View style={{ flex: 1 }} />
-        {type === 'switch' ? (
-          <Switch
-            value={value}
-            onValueChange={onValueChange}
-            trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
-            thumbColor={value ? '#ffffff' : theme.colors.textSecondary}
-          />
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-            <Slider
-              style={{ flex: 1, marginRight: 16 }}
-              minimumValue={min}
-              maximumValue={max}
-              step={step}
-              value={value}
-              onValueChange={onValueChange}
-              minimumTrackTintColor={theme.colors.primary}
-              maximumTrackTintColor={theme.colors.border}
-              thumbStyle={{ backgroundColor: theme.colors.primary }}
-            />
-            <Text style={[styles.text, { minWidth: 40, textAlign: 'right' }]}>
-              {value.toFixed(1)}x
-            </Text>
-          </View>
-        )}
-      </View>
+      {subtitle && (
+        <Text style={[styles.text, { 
+          fontSize: 14, 
+          color: theme.colors.textSecondary, 
+          marginLeft: 36 
+        }]}>
+          {subtitle}
+        </Text>
+      )}
     </View>
+  );
+
+  const InfoCard = ({ title, value, icon, onPress }) => (
+    <TouchableOpacity 
+      style={[styles.card, { 
+        marginBottom: 12, 
+        flexDirection: 'row', 
+        alignItems: 'center',
+        backgroundColor: theme.colors.surface
+      }]}
+      onPress={onPress}
+      activeOpacity={0.8}
+    >
+      <Ionicons name={icon} size={24} color={theme.colors.primary} />
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Text style={[styles.text, { fontSize: 14, fontWeight: '600' }]}>
+          {title}
+        </Text>
+        <Text style={[styles.text, { fontSize: 12, color: theme.colors.textSecondary }]}>
+          {value}
+        </Text>
+      </View>
+      {onPress && <Ionicons name="chevron-forward" size={16} color={theme.colors.textSecondary} />}
+    </TouchableOpacity>
   );
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <Header title="⚙️ Configurações" />
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <ScrollView contentContainerStyle={[styles.scrollContainer, { paddingBottom: 40 }]}>
         
-        {/* Seção de Aparência */}
+        {/* Header do Perfil */}
         <AnimatedCard delay={0}>
-          <Text style={[styles.title, { fontSize: 24, textAlign: 'left', marginBottom: 20 }]}>
-            🎨 Aparência
-          </Text>
+          <LinearGradient
+            colors={[theme.colors.gradient1, theme.colors.gradient2]}
+            style={{
+              borderRadius: 16,
+              padding: 20,
+              marginBottom: 8,
+              alignItems: 'center'
+            }}
+          >
+            <View style={{
+              width: 80,
+              height: 80,
+              borderRadius: 40,
+              backgroundColor: 'rgba(255,255,255,0.2)',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: 12
+            }}>
+              <Ionicons name="person" size={40} color="white" />
+            </View>
+            <Text style={[styles.subtitle, { color: 'white', fontSize: 18, fontWeight: '700' }]}>
+              Leonardo Oliveira
+            </Text>
+            <Text style={[styles.text, { color: 'rgba(255,255,255,0.9)', fontSize: 14 }]}>
+              Desenvolvedor Mobile
+            </Text>
+          </LinearGradient>
+        </AnimatedCard>
+
+        {/* Seção de Aparência */}
+        <AnimatedCard delay={100}>
+          <SectionHeader 
+            title="Aparência" 
+            icon="color-palette" 
+            subtitle="Personalize a interface do app"
+          />
           
           <SettingItem
             title="Tema Automático"
-            description="Alterna entre claro/escuro baseado no horário"
-            icon="time"
+            description="Alterna automaticamente entre tema claro e escuro"
+            icon="moon"
             value={settings.autoTheme}
             onValueChange={(value) => updateSetting('autoTheme', value)}
+            badge="NOVO"
           />
           
           <SettingItem
             title="Efeitos de Partículas"
-            description="Partículas flutuantes no background"
+            description="Animações de partículas no fundo das telas"
             icon="sparkles"
             value={settings.particleEffects}
             onValueChange={(value) => updateSetting('particleEffects', value)}
@@ -222,7 +456,7 @@ const SettingsScreen = () => {
           
           <SettingItem
             title="Glassmorphism"
-            description="Efeitos de vidro fosco nos cards"
+            description="Efeitos de vidro fosco nos elementos da interface"
             icon="prism"
             value={settings.glassmorphism}
             onValueChange={(value) => updateSetting('glassmorphism', value)}
@@ -230,7 +464,7 @@ const SettingsScreen = () => {
           
           <SettingItem
             title="Velocidade das Animações"
-            description="Controla a velocidade das transições"
+            description="Controle a velocidade das transições e animações"
             icon="speedometer"
             value={settings.animationSpeed}
             onValueChange={(value) => updateSetting('animationSpeed', value)}
@@ -241,15 +475,17 @@ const SettingsScreen = () => {
           />
         </AnimatedCard>
 
-        {/* Seção de Feedback */}
+        {/* Seção de Interação */}
         <AnimatedCard delay={200}>
-          <Text style={[styles.title, { fontSize: 24, textAlign: 'left', marginBottom: 20 }]}>
-            📱 Feedback
-          </Text>
+          <SectionHeader 
+            title="Interação" 
+            icon="hand-left" 
+            subtitle="Configure o feedback do app"
+          />
           
           <SettingItem
             title="Feedback Háptico"
-            description="Vibrações ao tocar em botões"
+            description="Vibrações sutis ao tocar em botões e elementos"
             icon="phone-vibrate"
             value={settings.hapticFeedback}
             onValueChange={(value) => updateSetting('hapticFeedback', value)}
@@ -257,100 +493,255 @@ const SettingsScreen = () => {
           
           <SettingItem
             title="Efeitos Sonoros"
-            description="Sons ao interagir com o app"
+            description="Sons de feedback ao interagir com o app"
             icon="volume-high"
             value={settings.soundEffects}
             onValueChange={(value) => updateSetting('soundEffects', value)}
           />
           
           <SettingItem
-            title="Notificações"
-            description="Receber notificações do app"
+            title="Notificações Push"
+            description="Receba atualizações e lembretes importantes"
             icon="notifications"
             value={settings.notifications}
             onValueChange={(value) => updateSetting('notifications', value)}
           />
         </AnimatedCard>
 
-        {/* Seção de Privacidade */}
-        <AnimatedCard delay={400}>
-          <Text style={[styles.title, { fontSize: 24, textAlign: 'left', marginBottom: 20 }]}>
-            🔒 Privacidade
-          </Text>
+        {/* Seção de Privacidade & Segurança */}
+        <AnimatedCard delay={300}>
+          <SectionHeader 
+            title="Privacidade & Segurança" 
+            icon="shield-checkmark" 
+            subtitle="Proteja seus dados e privacidade"
+          />
           
           <SettingItem
-            title="Analytics"
-            description="Coleta dados de uso para melhorias"
+            title="Coleta de Analytics"
+            description="Permitir coleta anônima de dados de uso para melhorias"
             icon="analytics"
             value={settings.analytics}
             onValueChange={(value) => updateSetting('analytics', value)}
+          />
+          
+          <SettingItem
+            title="Relatórios de Crash"
+            description="Enviar automaticamente relatórios de erros"
+            icon="bug"
+            value={settings.crashReports}
+            onValueChange={(value) => updateSetting('crashReports', value)}
+          />
+          
+          <SettingItem
+            title="Autenticação Biométrica"
+            description="Use impressão digital ou Face ID para acessar o app"
+            icon="finger-print"
+            value={settings.biometricAuth}
+            onValueChange={(value) => updateSetting('biometricAuth', value)}
+            disabled={!Platform.select({ ios: true, android: true, default: false })}
+          />
+          
+          <SettingItem
+            title="Criptografia de Dados"
+            description="Criptografar dados armazenados localmente"
+            icon="lock-closed"
+            value={settings.dataEncryption}
+            onValueChange={(value) => updateSetting('dataEncryption', value)}
+          />
+          
+          <SettingItem
+            title="Política de Privacidade"
+            description="Leia nossa política de privacidade e termos de uso"
+            icon="document-text"
+            onPress={openPrivacyPolicy}
+          />
+        </AnimatedCard>
+
+        {/* Seção de Performance */}
+        <AnimatedCard delay={400}>
+          <SectionHeader 
+            title="Performance" 
+            icon="flash" 
+            subtitle="Otimize o desempenho do app"
+          />
+          
+          <SettingItem
+            title="Modo Alta Performance"
+            description="Ativa otimizações para dispositivos mais potentes"
+            icon="rocket"
+            value={settings.highPerformance}
+            onValueChange={(value) => updateSetting('highPerformance', value)}
+            badge="PRO"
+          />
+          
+          <SettingItem
+            title="Sincronização em Background"
+            description="Manter dados sincronizados quando o app está fechado"
+            icon="sync"
+            value={settings.backgroundSync}
+            onValueChange={(value) => updateSetting('backgroundSync', value)}
+          />
+          
+          <SettingItem
+            title="Cache de Imagens"
+            description="Armazenar imagens localmente para carregamento mais rápido"
+            icon="image"
+            value={settings.cacheImages}
+            onValueChange={(value) => updateSetting('cacheImages', value)}
           />
         </AnimatedCard>
 
         {/* Conquistas */}
         {achievements.total > 0 && (
-          <AnimatedCard delay={600}>
-            <Text style={[styles.title, { fontSize: 24, textAlign: 'left', marginBottom: 20 }]}>
-              🏆 Conquistas
-            </Text>
+          <AnimatedCard delay={500}>
+            <SectionHeader 
+              title="Conquistas" 
+              icon="trophy" 
+              subtitle="Seu progresso no app"
+            />
             
-            <View style={[styles.card, { backgroundColor: theme.colors.primary, marginBottom: 16 }]}>
-              <Text style={[styles.subtitle, { color: '#ffffff', marginBottom: 8 }]}>
-                Progresso: {achievements.percentage}%
+            <LinearGradient
+              colors={[theme.colors.primary, theme.colors.secondary]}
+              style={[styles.card, { marginBottom: 16, borderRadius: 16 }]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+                <Ionicons name="trophy" size={24} color="white" />
+                <Text style={[styles.subtitle, { color: 'white', marginLeft: 12, marginBottom: 0 }]}>
+                  Progresso Geral
+                </Text>
+              </View>
+              <Text style={[styles.text, { color: 'rgba(255,255,255,0.9)', fontSize: 16, fontWeight: '600' }]}>
+                {achievements.percentage}% Completo
               </Text>
-              <Text style={[styles.text, { color: 'rgba(255,255,255,0.9)' }]}>
+              <Text style={[styles.text, { color: 'rgba(255,255,255,0.8)', fontSize: 14 }]}>
                 {achievements.unlocked} de {achievements.total} conquistas desbloqueadas
               </Text>
-            </View>
+            </LinearGradient>
           </AnimatedCard>
         )}
 
-        {/* Estatísticas */}
-        {usageStats.totalEvents > 0 && (
-          <AnimatedCard delay={800}>
-            <Text style={[styles.title, { fontSize: 24, textAlign: 'left', marginBottom: 20 }]}>
-              📊 Estatísticas
-            </Text>
-            
-            <View style={[styles.card, { marginBottom: 16 }]}>
-              <Text style={[styles.subtitle, { marginBottom: 12 }]}>
-                Uso do App
-              </Text>
-              <Text style={styles.text}>
-                Total de eventos: {usageStats.totalEvents}{'\n'}
-                Visualizações de tela: {usageStats.screenViews}{'\n'}
-                Cliques em botões: {usageStats.buttonPresses}
-              </Text>
-            </View>
-          </AnimatedCard>
-        )}
+        {/* Informações do Sistema */}
+        <AnimatedCard delay={600}>
+          <SectionHeader 
+            title="Informações do Sistema" 
+            icon="information-circle" 
+            subtitle="Detalhes sobre o app e dispositivo"
+          />
+          
+          <InfoCard
+            title="Versão do App"
+            value={getAppVersion()}
+            icon="cube"
+          />
+          
+          <InfoCard
+            title="Plataforma"
+            value={getDeviceInfo()}
+            icon="phone-portrait"
+          />
+          
+          <InfoCard
+            title="Armazenamento Local"
+            value={`${Math.random() * 10 | 0} MB utilizados`}
+            icon="server"
+          />
+          
+          {usageStats.totalEvents > 0 && (
+            <InfoCard
+              title="Eventos Registrados"
+              value={`${usageStats.totalEvents} eventos`}
+              icon="stats-chart"
+            />
+          )}
+        </AnimatedCard>
+
+        {/* Seção de Desenvolvedor */}
+        <AnimatedCard delay={700}>
+          <SectionHeader 
+            title="Opções de Desenvolvedor" 
+            icon="code-slash" 
+            subtitle="Ferramentas avançadas para desenvolvedores"
+          />
+          
+          <SettingItem
+            title="Modo Debug"
+            description="Ativar logs detalhados e informações de debug"
+            icon="bug"
+            value={settings.debugMode}
+            onValueChange={(value) => updateSetting('debugMode', value)}
+          />
+          
+          <SettingItem
+            title="Métricas de Performance"
+            description="Mostrar FPS e uso de memória na tela"
+            icon="pulse"
+            value={settings.showPerformanceMetrics}
+            onValueChange={(value) => updateSetting('showPerformanceMetrics', value)}
+          />
+        </AnimatedCard>
 
         {/* Ações */}
-        <AnimatedCard delay={1000}>
-          <Text style={[styles.title, { fontSize: 24, textAlign: 'left', marginBottom: 20 }]}>
-            🔧 Ações
-          </Text>
+        <AnimatedCard delay={800}>
+          <SectionHeader 
+            title="Ações" 
+            icon="settings" 
+            subtitle="Gerenciar dados e configurações"
+          />
           
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: theme.colors.accent, marginBottom: 16 }]}
+            style={[styles.button, { 
+              backgroundColor: theme.colors.primary, 
+              marginBottom: 16,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }]}
             onPress={exportData}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Ionicons name="download" size={20} color="#ffffff" />
-              <Text style={styles.buttonText}>Exportar Dados</Text>
-            </View>
+            <Ionicons name="download-outline" size={20} color="white" style={{ marginRight: 8 }} />
+            <Text style={[styles.buttonText, { fontSize: 16 }]}>Exportar Dados</Text>
           </TouchableOpacity>
           
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: theme.colors.error }]}
+            style={[styles.button, { 
+              backgroundColor: theme.colors.secondary, 
+              marginBottom: 16,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }]}
+            onPress={resetToDefaults}
+          >
+            <Ionicons name="refresh-outline" size={20} color="white" style={{ marginRight: 8 }} />
+            <Text style={[styles.buttonText, { fontSize: 16 }]}>Restaurar Padrões</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={[styles.button, { 
+              backgroundColor: theme.colors.error,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }]}
             onPress={clearAllData}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Ionicons name="trash" size={20} color="#ffffff" />
-              <Text style={styles.buttonText}>Limpar Todos os Dados</Text>
-            </View>
+            <Ionicons name="trash-outline" size={20} color="white" style={{ marginRight: 8 }} />
+            <Text style={[styles.buttonText, { fontSize: 16 }]}>Limpar Todos os Dados</Text>
           </TouchableOpacity>
         </AnimatedCard>
+
+        {/* Footer */}
+        <View style={{ 
+          alignItems: 'center', 
+          marginTop: 20, 
+          paddingVertical: 20,
+          opacity: 0.7 
+        }}>
+          <Text style={[styles.text, { fontSize: 12, textAlign: 'center' }]}>
+            Portfolio App v1.0.0{'\n'}
+            Desenvolvido com ❤️ por Leonardo Oliveira
+          </Text>
+        </View>
 
       </ScrollView>
     </SafeAreaView>
