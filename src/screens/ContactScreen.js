@@ -115,8 +115,8 @@ const ContactScreen = () => {
   const ContactItem = ({ item }) => (
     <TouchableOpacity style={styles.card} onPress={item.action}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={[styles.socialButton, { marginRight: 15 }]}>
-          <Ionicons name={item.icon} size={24} color={theme.colors.primary} />
+        <View style={[styles.socialButton, { marginRight: 16, width: 48, height: 48 }]}>
+          <Ionicons name={item.icon} size={24} color={theme.colors.text} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[styles.text, { fontWeight: 'bold', marginBottom: 5 }]}>

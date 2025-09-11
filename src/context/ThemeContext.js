@@ -19,51 +19,48 @@ const ThemeContext = createContext();
 
 const lightTheme = {
   colors: {
-    primary: '#667eea', // Gradient azul-roxo
-    secondary: '#764ba2', // Roxo profundo
-    accent: '#f093fb', // Rosa vibrante
-    tertiary: '#4facfe', // Azul cyan
-    background: '#ffffff',
-    surface: '#f8fafc',
-    card: '#ffffff',
-    text: '#1a202c',
-    textSecondary: '#4a5568',
-    border: '#e2e8f0',
-    success: '#48bb78',
-    warning: '#ed8936',
-    error: '#f56565',
-    shadow: 'rgba(0,0,0,0.08)',
-    gradient1: '#667eea',
-    gradient2: '#764ba2',
-    gradient3: '#f093fb',
-    neon: '#00f5ff',
+    primary: '#DC143C', // Vermelho profissional (Crimson)
+    secondary: '#B22222', // Vermelho escuro (FireBrick)
+    accent: '#FF4500', // Vermelho laranja para destaques
+    tertiary: '#8B0000', // Vermelho muito escuro
+    background: '#000000', // Preto puro
+    surface: '#0A0A0A', // Preto suave
+    card: '#111111', // Cinza muito escuro
+    text: '#FFFFFF', // Branco puro
+    textSecondary: '#CCCCCC', // Cinza claro
+    border: '#222222', // Cinza escuro para bordas
+    success: '#32CD32', // Verde limão
+    warning: '#FFD700', // Dourado
+    error: '#FF0000', // Vermelho puro
+    shadow: 'rgba(220, 20, 60, 0.3)', // Sombra vermelha
+    gradient1: '#DC143C',
+    gradient2: '#8B0000',
+    gradient3: '#FF4500',
+    neon: '#DC143C',
   },
-  isDark: false,
+  isDark: true,
 };
 
 const darkTheme = {
   colors: {
-    primary: '#9f7aea', // Roxo neon
-    secondary: '#667eea', // Azul vibrante
-    accent: '#f093fb', // Rosa neon
-    tertiary: '#4facfe', // Cyan brilhante
-    background: '#0d1117',
-    surface: '#161b22',
-    card: '#21262d',
-    text: '#f0f6fc',
-    textSecondary: '#8b949e',
-    border: '#30363d',
-    success: '#238636',
-    warning: '#d29922',
-    error: '#da3633',
-    shadow: 'rgba(0,0,0,0.4)',
-    gradient1: '#9f7aea',
-    gradient2: '#667eea',
-    gradient3: '#f093fb',
-    neon: '#00f5ff',
-    shadow: 'rgba(0,0,0,0.3)',
-    gradient1: '#818cf8',
-    gradient2: '#a78bfa',
+    primary: '#DC143C', // Vermelho profissional (Crimson)
+    secondary: '#B22222', // Vermelho escuro (FireBrick)
+    accent: '#FF4500', // Vermelho laranja para destaques
+    tertiary: '#8B0000', // Vermelho muito escuro
+    background: '#000000', // Preto puro
+    surface: '#0A0A0A', // Preto suave
+    card: '#111111', // Cinza muito escuro
+    text: '#FFFFFF', // Branco puro
+    textSecondary: '#CCCCCC', // Cinza claro
+    border: '#222222', // Cinza escuro para bordas
+    success: '#32CD32', // Verde limão
+    warning: '#FFD700', // Dourado
+    error: '#FF0000', // Vermelho puro
+    shadow: 'rgba(220, 20, 60, 0.4)', // Sombra vermelha mais intensa
+    gradient1: '#DC143C',
+    gradient2: '#8B0000',
+    gradient3: '#FF4500',
+    neon: '#DC143C',
   },
   isDark: true,
 };

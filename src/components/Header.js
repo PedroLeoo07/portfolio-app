@@ -23,7 +23,7 @@ const Header = ({ title, showMenuButton = true }) => {
             <Ionicons
               name="menu"
               size={24}
-              color={theme.colors.primary}
+              color={theme.colors.text}
             />
           </TouchableOpacity>
         )}
@@ -42,7 +42,7 @@ const Header = ({ title, showMenuButton = true }) => {
           <Ionicons
             name={isDark ? 'sunny' : 'moon'}
             size={20}
-            color={theme.colors.primary}
+            color={theme.colors.text}
           />
         </TouchableOpacity>
       </View>

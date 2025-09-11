@@ -202,31 +202,30 @@ const HomeScreen = () => {
 
             {/* Social Links com efeito neon */}
             <AnimatedCard delay={600}>
-              <View style={[styles.socialContainer, { marginBottom: 20 }]}>
+              <Text style={[styles.subtitle, { textAlign: 'center', marginBottom: 20, color: theme.colors.primary }]}>
+                🌐 Redes Sociais
+              </Text>
+              <View style={styles.socialContainer}>
                 {socialLinks.map((social, index) => (
                   <TouchableOpacity
                     key={index}
                     onPress={() => openLink(social.url)}
                     style={{
-                      shadowColor: theme.colors.neon,
-                      shadowOffset: { width: 0, height: 0 },
-                      shadowOpacity: 0.8,
-                      shadowRadius: 15,
-                      elevation: 10,
+                      shadowColor: theme.colors.primary,
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.4,
+                      shadowRadius: 8,
+                      elevation: 5,
                     }}
                   >
                     <LinearGradient
-                      colors={[theme.colors.gradient1, theme.colors.gradient2, theme.colors.gradient3]}
-                      style={[styles.socialButton, {
-                        width: 64,
-                        height: 64,
-                        borderRadius: 32,
-                      }]}
+                      colors={[theme.colors.gradient1, theme.colors.gradient2]}
+                      style={styles.socialButton}
                     >
                       <Ionicons
                         name={social.icon}
-                        size={32}
-                        color="#ffffff"
+                        size={28}
+                        color={theme.colors.text}
                       />
                     </LinearGradient>
                   </TouchableOpacity>
