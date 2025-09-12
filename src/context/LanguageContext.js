@@ -19,46 +19,146 @@ const LanguageContext = createContext();
 
 const translations = {
   pt: {
+    // Navegação
     home: 'Início',
     about: 'Sobre',
     education: 'Educação',
     skills: 'Habilidades',
     projects: 'Projetos',
     contact: 'Contato',
+    settings: 'Configurações',
+    achievements: 'Conquistas',
+    
+    // Home Screen
     role: 'Desenvolvedor Full-Stack',
     intro: 'Profissional com experiência em desenvolvimento web completo, atuando tanto no front-end quanto no back-end. Utilizo tecnologias modernas como JavaScript, Node.js, React, Next.js e PostgreSQL para criar aplicações eficientes, seguras e escaláveis.',
+    
+    // About Screen
     aboutMe: 'Sobre Mim',
     aboutText: 'Sou um desenvolvedor full stack com foco em criar soluções completas, escaláveis e de alta performance. Atuo no desenvolvimento de aplicações web utilizando tecnologias como JavaScript, Node.js, React, Next.js e bancos de dados relacionais e não relacionais.',
     myJourney: 'Minha Jornada',
+    
+    // Skills Screen
     mySkills: 'Minhas Habilidades',
+    development: '💻 Desenvolvimento',
+    methodologies: '📋 Metodologias',
+    designUiUx: '🎨 Design & UI/UX',
+    
+    // Projects Screen
     recentProjects: 'Projetos Recentes',
+    viewProject: 'Ver Projeto',
+    technologies: 'Tecnologias',
+    
+    // Contact Screen
     contactMe: 'Entre em Contato',
     sendMessage: 'Enviar Mensagem',
     name: 'Nome',
     email: 'Email',
     message: 'Mensagem',
     send: 'Enviar',
+    phone: 'Telefone',
+    address: 'Endereço',
+    
+    // Settings Screen
+    settingsTitle: '⚙️ Configurações',
+    theme: 'Tema',
+    language: 'Idioma',
+    notifications: 'Notificações',
+    darkMode: 'Modo Escuro',
+    lightMode: 'Modo Claro',
+    portuguese: 'Português',
+    english: 'Inglês',
+    version: 'Versão',
+    about_app: 'Sobre o App',
+    privacy: 'Privacidade',
+    terms: 'Termos de Uso',
+    
+    // Achievements Screen
+    achievementsTitle: '🏆 Conquistas',
+    unlocked: 'Desbloqueado',
+    locked: 'Bloqueado',
+    progress: 'Progresso',
+    
+    // Common
+    save: 'Salvar',
+    cancel: 'Cancelar',
+    ok: 'OK',
+    close: 'Fechar',
+    loading: 'Carregando...',
+    error: 'Erro',
+    success: 'Sucesso',
+    warning: 'Aviso',
   },
   en: {
+    // Navigation
     home: 'Home',
     about: 'About',
     education: 'Education',
     skills: 'Skills',
     projects: 'Projects',
     contact: 'Contact',
+    settings: 'Settings',
+    achievements: 'Achievements',
+    
+    // Home Screen
     role: 'Full-Stack Developer',
     intro: 'Professional with experience in full web development, working on both front-end and back-end. I use modern technologies such as JavaScript, Node.js, React, Next.js and PostgreSQL to build efficient, secure and scalable applications.',
+    
+    // About Screen
     aboutMe: 'About Me',
     aboutText: 'I am a full stack developer focused on building complete, scalable and high-performance solutions. I work with technologies like JavaScript, Node.js, React, Next.js and relational and non-relational databases.',
     myJourney: 'My Journey',
+    
+    // Skills Screen
     mySkills: 'My Skills',
+    development: '💻 Development',
+    methodologies: '📋 Methodologies',
+    designUiUx: '🎨 Design & UI/UX',
+    
+    // Projects Screen
     recentProjects: 'Recent Projects',
+    viewProject: 'View Project',
+    technologies: 'Technologies',
+    
+    // Contact Screen
     contactMe: 'Contact Me',
     sendMessage: 'Send Message',
     name: 'Name',
     email: 'Email',
     message: 'Message',
     send: 'Send',
+    phone: 'Phone',
+    address: 'Address',
+    
+    // Settings Screen
+    settingsTitle: '⚙️ Settings',
+    theme: 'Theme',
+    language: 'Language',
+    notifications: 'Notifications',
+    darkMode: 'Dark Mode',
+    lightMode: 'Light Mode',
+    portuguese: 'Portuguese',
+    english: 'English',
+    version: 'Version',
+    about_app: 'About App',
+    privacy: 'Privacy',
+    terms: 'Terms of Use',
+    
+    // Achievements Screen
+    achievementsTitle: '🏆 Achievements',
+    unlocked: 'Unlocked',
+    locked: 'Locked',
+    progress: 'Progress',
+    
+    // Common
+    save: 'Save',
+    cancel: 'Cancel',
+    ok: 'OK',
+    close: 'Close',
+    loading: 'Loading...',
+    error: 'Error',
+    success: 'Success',
+    warning: 'Warning',
   },
 };
 

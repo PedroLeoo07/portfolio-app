@@ -16,6 +16,7 @@ import AchievementsScreen from './src/screens/AchievementsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from './src/context/ThemeContext';
+import { useLanguage } from './src/context/LanguageContext';
 
 const Tab = createBottomTabNavigator();
 const Drawer = createDrawerNavigator();
@@ -103,6 +104,7 @@ export default function App() {
 
 function MainNavigator() {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   
   return (
     <Drawer.Navigator
@@ -139,7 +141,7 @@ function MainNavigator() {
         name="Achievements" 
         component={AchievementsScreen}
         options={{
-          drawerLabel: 'Conquistas',
+          drawerLabel: t('achievements'),
           drawerIcon: ({ color, size }) => (
             <Ionicons name="trophy-outline" size={size} color={color} />
           ),
@@ -149,7 +151,7 @@ function MainNavigator() {
         name="Settings" 
         component={SettingsScreen}
         options={{
-          drawerLabel: 'Configurações',
+          drawerLabel: t('settings'),
           drawerIcon: ({ color, size }) => (
             <Ionicons name="settings-outline" size={size} color={color} />
           ),

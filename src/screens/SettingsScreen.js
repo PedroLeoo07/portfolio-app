@@ -28,7 +28,7 @@ const { width } = Dimensions.get('window');
 
 const SettingsScreen = () => {
   const { theme, isDark, toggleTheme } = useTheme();
-  const { currentLanguage, toggleLanguage } = useLanguage();
+  const { language, changeLanguage, t } = useLanguage();
   const styles = globalStyles(theme);
 
   const [settings, setSettings] = useState({
@@ -395,7 +395,7 @@ const SettingsScreen = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <Header title="⚙️ Configurações" />
+      <Header title={t('settingsTitle')} />
       <ScrollView contentContainerStyle={[styles.scrollContainer, { paddingBottom: 40 }]}>
         
         {/* Header do Perfil */}

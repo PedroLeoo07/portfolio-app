@@ -23,22 +23,22 @@ const lightTheme = {
     secondary: '#B22222', // Vermelho escuro (FireBrick)
     accent: '#FF4500', // Vermelho laranja para destaques
     tertiary: '#8B0000', // Vermelho muito escuro
-    background: '#000000', // Preto puro
-    surface: '#0A0A0A', // Preto suave
-    card: '#111111', // Cinza muito escuro
-    text: '#FFFFFF', // Branco puro
-    textSecondary: '#CCCCCC', // Cinza claro
-    border: '#222222', // Cinza escuro para bordas
-    success: '#32CD32', // Verde limão
-    warning: '#FFD700', // Dourado
-    error: '#FF0000', // Vermelho puro
-    shadow: 'rgba(220, 20, 60, 0.3)', // Sombra vermelha
+    background: '#FFFFFF', // Branco puro
+    surface: '#F8F9FA', // Cinza muito claro
+    card: '#FFFFFF', // Branco para cards
+    text: '#212529', // Cinza escuro para texto
+    textSecondary: '#6C757D', // Cinza médio para texto secundário
+    border: '#DEE2E6', // Cinza claro para bordas
+    success: '#28A745', // Verde para sucesso
+    warning: '#FFC107', // Amarelo para aviso
+    error: '#DC3545', // Vermelho para erro
+    shadow: 'rgba(0, 0, 0, 0.1)', // Sombra sutil
     gradient1: '#DC143C',
-    gradient2: '#8B0000',
+    gradient2: '#FF6B6B',
     gradient3: '#FF4500',
     neon: '#DC143C',
   },
-  isDark: true,
+  isDark: false,
 };
 
 const darkTheme = {
