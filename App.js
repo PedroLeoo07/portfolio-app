@@ -23,6 +23,7 @@ const Drawer = createDrawerNavigator();
 
 function TabNavigator() {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   
   return (
     <Tab.Navigator
@@ -77,12 +78,36 @@ function TabNavigator() {
         headerShown: false,
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="About" component={AboutScreen} />
-      <Tab.Screen name="Education" component={EducationScreen} />
-      <Tab.Screen name="Skills" component={SkillsScreen} />
-      <Tab.Screen name="Projects" component={ProjectsScreen} />
-      <Tab.Screen name="Contact" component={ContactScreen} />
+      <Tab.Screen 
+        name="Home" 
+        component={HomeScreen}
+        options={{ tabBarLabel: t('tabHome') }}
+      />
+      <Tab.Screen 
+        name="About" 
+        component={AboutScreen}
+        options={{ tabBarLabel: t('tabAbout') }}
+      />
+      <Tab.Screen 
+        name="Education" 
+        component={EducationScreen}
+        options={{ tabBarLabel: t('tabEducation') }}
+      />
+      <Tab.Screen 
+        name="Skills" 
+        component={SkillsScreen}
+        options={{ tabBarLabel: t('tabSkills') }}
+      />
+      <Tab.Screen 
+        name="Projects" 
+        component={ProjectsScreen}
+        options={{ tabBarLabel: t('tabProjects') }}
+      />
+      <Tab.Screen 
+        name="Contact" 
+        component={ContactScreen}
+        options={{ tabBarLabel: t('tabContact') }}
+      />
     </Tab.Navigator>
   );
 }
@@ -131,7 +156,7 @@ function MainNavigator() {
         name="Main" 
         component={TabNavigator}
         options={{
-          drawerLabel: 'Portfólio',
+          drawerLabel: t('portfolio'),
           drawerIcon: ({ color, size }) => (
             <Ionicons name="briefcase-outline" size={size} color={color} />
           ),

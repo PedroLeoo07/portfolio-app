@@ -103,7 +103,7 @@ const SkillsScreen = () => {
             🛠️ Ferramentas & Conhecimentos
           </Text>
           
-          <ModernCard title="💻 Desenvolvimento">
+          <ModernCard title={t('development')}>
             <Text style={[styles.text, { fontSize: 16, lineHeight: 28 }]}>
               • Git & GitHub - Controle de versão{'\n'}
               • VS Code - IDE principal{'\n'}
@@ -113,7 +113,7 @@ const SkillsScreen = () => {
             </Text>
           </ModernCard>
 
-          <ModernCard title="📋 Metodologias">
+          <ModernCard title={t('methodologies')}>
             <Text style={[styles.text, { fontSize: 16, lineHeight: 28 }]}>
               • Metodologias Ágeis{'\n'}
               • Scrum & Kanban{'\n'}
@@ -123,7 +123,7 @@ const SkillsScreen = () => {
             </Text>
           </ModernCard>
 
-          <ModernCard title="🎨 Design & UI/UX">
+          <ModernCard title={t('designUiUx')}>
             <Text style={[styles.text, { fontSize: 16, lineHeight: 28 }]}>
               • Adobe Photoshop{'\n'}
               • Adobe Illustrator{'\n'}

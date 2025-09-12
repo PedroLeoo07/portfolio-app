@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { globalStyles } from '../styles/globalStyles';
 import Header from '../components/Header';
 import AnimatedCard from '../components/AnimatedCard';
@@ -20,6 +21,7 @@ const { width } = Dimensions.get('window');
 
 const AchievementsScreen = () => {
   const { theme } = useTheme();
+  const { t } = useLanguage();
   const styles = globalStyles(theme);
   
   const [achievements, setAchievements] = useState([]);
@@ -181,7 +183,7 @@ const AchievementsScreen = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <Header title="🏆 Conquistas" />
+      <Header title={t('achievementsTitle')} />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         
         {/* Header com progresso */}

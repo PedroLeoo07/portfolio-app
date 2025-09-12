@@ -28,10 +28,15 @@ const translations = {
     contact: 'Contato',
     settings: 'Configurações',
     achievements: 'Conquistas',
+    portfolio: 'Portfólio',
     
     // Home Screen
     role: 'Desenvolvedor Full-Stack',
     intro: 'Profissional com experiência em desenvolvimento web completo, atuando tanto no front-end quanto no back-end. Utilizo tecnologias modernas como JavaScript, Node.js, React, Next.js e PostgreSQL para criar aplicações eficientes, seguras e escaláveis.',
+    interactivePortfolio: '✨ Portfólio Interativo',
+    downloadCurriculumPT: '📄 Baixar Currículo (PT)',
+    downloadResumeEN: '🌐 Download Resume (EN)',
+    socialNetworks: '🌐 Redes Sociais',
     
     // About Screen
     aboutMe: 'Sobre Mim',
@@ -79,6 +84,20 @@ const translations = {
     locked: 'Bloqueado',
     progress: 'Progresso',
     
+    // Education Screen
+    educationTitle: '🎓 Educação',
+    currentEducation: 'Formação Atual',
+    courses: 'Cursos',
+    certifications: 'Certificações',
+    
+    // Navigation Labels
+    tabHome: 'Início',
+    tabAbout: 'Sobre',
+    tabEducation: 'Educação',
+    tabSkills: 'Habilidades',
+    tabProjects: 'Projetos',
+    tabContact: 'Contato',
+    
     // Common
     save: 'Salvar',
     cancel: 'Cancelar',
@@ -99,10 +118,15 @@ const translations = {
     contact: 'Contact',
     settings: 'Settings',
     achievements: 'Achievements',
+    portfolio: 'Portfolio',
     
     // Home Screen
     role: 'Full-Stack Developer',
     intro: 'Professional with experience in full web development, working on both front-end and back-end. I use modern technologies such as JavaScript, Node.js, React, Next.js and PostgreSQL to build efficient, secure and scalable applications.',
+    interactivePortfolio: '✨ Interactive Portfolio',
+    downloadCurriculumPT: '📄 Download Curriculum (PT)',
+    downloadResumeEN: '🌐 Download Resume (EN)',
+    socialNetworks: '🌐 Social Networks',
     
     // About Screen
     aboutMe: 'About Me',
@@ -149,6 +173,20 @@ const translations = {
     unlocked: 'Unlocked',
     locked: 'Locked',
     progress: 'Progress',
+    
+    // Education Screen
+    educationTitle: '🎓 Education',
+    currentEducation: 'Current Education',
+    courses: 'Courses',
+    certifications: 'Certifications',
+    
+    // Navigation Labels
+    tabHome: 'Home',
+    tabAbout: 'About',
+    tabEducation: 'Education',
+    tabSkills: 'Skills',
+    tabProjects: 'Projects',
+    tabContact: 'Contact',
     
     // Common
     save: 'Save',

@@ -138,7 +138,7 @@ const HomeScreen = () => {
                     letterSpacing: 1.5,
                     textTransform: 'uppercase',
                   }}>
-                    ✨ Portfólio Interativo
+                    {t('interactivePortfolio')}
                   </Text>
                 </LinearGradient>
                 
@@ -184,7 +184,7 @@ const HomeScreen = () => {
             {/* Action Buttons ultra-modernos */}
             <AnimatedCard delay={400} style={{ width: '100%', marginBottom: 40 }}>
               <AnimatedButton
-                title="📄 Baixar Currículo (PT)"
+                title={t('downloadCurriculumPT')}
                 icon="download"
                 size="large"
                 onPress={() => {}}
@@ -192,7 +192,7 @@ const HomeScreen = () => {
               />
               
               <AnimatedButton
-                title="🌐 Download Resume (EN)"
+                title={t('downloadResumeEN')}
                 icon="download"
                 variant="secondary"
                 size="large"
@@ -203,7 +203,7 @@ const HomeScreen = () => {
             {/* Social Links com efeito neon */}
             <AnimatedCard delay={600}>
               <Text style={[styles.subtitle, { textAlign: 'center', marginBottom: 20, color: theme.colors.primary }]}>
-                🌐 Redes Sociais
+                {t('socialNetworks')}
               </Text>
               <View style={styles.socialContainer}>
                 {socialLinks.map((social, index) => (
