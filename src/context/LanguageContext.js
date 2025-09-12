@@ -108,6 +108,25 @@ const translations = {
     success: 'Sucesso',
     warning: 'Aviso',
     
+    // Education data
+    gameDesignCourse: 'Curso de Designer de Games',
+    gameDesignDesc: 'Formação focada na criação de jogos 2D e 3D, com ênfase em programação, modelagem 3D, animações e uso de engines como Unity.',
+    informaticsCourse: 'Curso de Informática',
+    informaticsDesc: 'Curso voltado para o uso prático da tecnologia, com foco em informática básica, pacote Office, lógica de programação e fundamentos de design gráfico.',
+    systemsDevelopment: 'Técnico em Análise e Desenvolvimento de Sistemas',
+    systemsDesc: 'Formação técnica com foco em análise, desenvolvimento e manutenção de sistemas. Estudei lógica de programação, banco de dados, front-end, back-end e metodologias ágeis.',
+    javascriptCourse: 'Curso de JavaScript',
+    javascriptDesc: 'Curso focado no desenvolvimento web com JavaScript, abordando desde os fundamentos da linguagem até conceitos avançados como manipulação do DOM e APIs.',
+    fullStackCourse: 'Curso de Desenvolvimento Full-Stack',
+    fullStackDesc: 'Formação completa voltada para o desenvolvimento de aplicações web, abrangendo front-end e back-end com tecnologias modernas.',
+    nodejsCourse: 'Curso de Node.js',
+    nodejsDesc: 'Curso focado no desenvolvimento de aplicações back-end com Node.js. Aprendi a criar APIs RESTful, trabalhar com Express e bancos de dados.',
+    
+    // Projects data
+    portfolioProject: 'Site pessoal responsivo com modo claro/escuro e seções animadas.',
+    apiProject: 'API RESTful com autenticação JWT e banco relacional.',
+    spaProject: 'Aplicação SPA com roteamento, contexto e consumo de API externa.',
+    
     // Additional strings that might not be translated
     title: 'Título',
     description: 'Descrição',
@@ -115,6 +134,7 @@ const translations = {
     next: 'Próximo',
     complete: 'Completo',
     incomplete: 'Incompleto',
+    currently: 'atualmente',
   },
   en: {
     // Navigation
@@ -206,6 +226,25 @@ const translations = {
     success: 'Success',
     warning: 'Warning',
     
+    // Education data
+    gameDesignCourse: 'Game Designer Course',
+    gameDesignDesc: 'Training focused on creating 2D and 3D games, with emphasis on programming, 3D modeling, animations and using engines like Unity.',
+    informaticsCourse: 'Computer Science Course',
+    informaticsDesc: 'Course focused on practical use of technology, with focus on basic computing, Office suite, programming logic and graphic design fundamentals.',
+    systemsDevelopment: 'Systems Analysis and Development Technician',
+    systemsDesc: 'Technical training focused on systems analysis, development and maintenance. I studied programming logic, databases, front-end, back-end and agile methodologies.',
+    javascriptCourse: 'JavaScript Course',
+    javascriptDesc: 'Course focused on web development with JavaScript, covering from language fundamentals to advanced concepts like DOM manipulation and APIs.',
+    fullStackCourse: 'Full-Stack Development Course',
+    fullStackDesc: 'Complete training focused on web application development, covering front-end and back-end with modern technologies.',
+    nodejsCourse: 'Node.js Course',
+    nodejsDesc: 'Course focused on back-end application development with Node.js. I learned to create RESTful APIs, work with Express and databases.',
+    
+    // Projects data
+    portfolioProject: 'Responsive personal website with light/dark mode and animated sections.',
+    apiProject: 'RESTful API with JWT authentication and relational database.',
+    spaProject: 'SPA application with routing, context and external API consumption.',
+    
     // Additional strings that might not be translated
     title: 'Title',
     description: 'Description',
@@ -213,6 +252,7 @@ const translations = {
     next: 'Next',
     complete: 'Complete',
     incomplete: 'Incomplete',
+    currently: 'currently',
   },
 };
 
@@ -253,7 +293,8 @@ export const LanguageProvider = ({ children }) => {
   };
 
   const t = (key) => {
-    return translations[language][key] || key;
+    const translation = translations[language] && translations[language][key];
+    return translation || key;
   };
 
   return (

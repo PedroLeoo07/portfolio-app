@@ -22,7 +22,7 @@ const ProjectsScreen = () => {
   const projects = [
     {
       title: 'Portfolio Website',
-      description: 'Site pessoal responsivo com modo claro/escuro e seções animadas.',
+      description: t('portfolioProject'),
       image: 'https://via.placeholder.com/300x200/f00000/ffffff?text=Portfolio',
       tags: ['HTML', 'CSS', 'JavaScript'],
       github: 'https://github.com/PedroLeoo07',
@@ -30,7 +30,7 @@ const ProjectsScreen = () => {
     },
     {
       title: 'API Node.js',
-      description: 'API RESTful com autenticação JWT e banco relacional.',
+      description: t('apiProject'),
       image: 'https://via.placeholder.com/300x200/00ff00/ffffff?text=API',
       tags: ['Node.js', 'Express', 'PostgreSQL'],
       github: 'https://github.com/PedroLeoo07',
@@ -38,7 +38,7 @@ const ProjectsScreen = () => {
     },
     {
       title: 'React App',
-      description: 'Aplicação SPA com roteamento, contexto e consumo de API externa.',
+      description: t('spaProject'),
       image: 'https://via.placeholder.com/300x200/0000ff/ffffff?text=React',
       tags: ['React', 'TypeScript', 'API'],
       github: 'https://github.com/PedroLeoo07',

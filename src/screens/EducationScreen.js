@@ -15,36 +15,36 @@ const EducationScreen = () => {
   const educationData = [
     {
       year: '2021 - 2023',
-      title: 'Curso de Designer de Games',
-      description: 'Formação focada na criação de jogos 2D e 3D, com ênfase em programação, modelagem 3D, animações e uso de engines como Unity.',
+      title: t('gameDesignCourse'),
+      description: t('gameDesignDesc'),
     },
     {
       year: '2023 - 2025',
-      title: 'Curso de Informática',
-      description: 'Curso voltado para o uso prático da tecnologia, com foco em informática básica, pacote Office, lógica de programação e fundamentos de design gráfico.',
+      title: t('informaticsCourse'),
+      description: t('informaticsDesc'),
     },
     {
       year: '2024 - 2025',
-      title: 'Técnico em Análise e Desenvolvimento de Sistemas',
-      description: 'Formação técnica com foco em análise, desenvolvimento e manutenção de sistemas. Estudei lógica de programação, banco de dados, front-end, back-end e metodologias ágeis.',
+      title: t('systemsDevelopment'),
+      description: t('systemsDesc'),
     },
   ];
 
   const extraCourses = [
     {
-      year: '2024 - atualmente',
-      title: 'Curso de JavaScript',
-      description: 'Curso focado no desenvolvimento web com JavaScript, abordando desde os fundamentos da linguagem até conceitos avançados como manipulação do DOM e APIs.',
+      year: `2024 - ${t('currently')}`,
+      title: t('javascriptCourse'),
+      description: t('javascriptDesc'),
     },
     {
-      year: '2024 - atualmente',
-      title: 'Curso de Desenvolvimento Full-Stack',
-      description: 'Formação completa voltada para o desenvolvimento de aplicações web, abrangendo front-end e back-end com tecnologias modernas.',
+      year: `2024 - ${t('currently')}`,
+      title: t('fullStackCourse'),
+      description: t('fullStackDesc'),
     },
     {
-      year: '2024 - atualmente',
-      title: 'Curso de Node.js',
-      description: 'Curso focado no desenvolvimento de aplicações back-end com Node.js. Aprendi a criar APIs RESTful, trabalhar com Express e bancos de dados.',
+      year: `2024 - ${t('currently')}`,
+      title: t('nodejsCourse'),
+      description: t('nodejsDesc'),
     },
   ];
 
