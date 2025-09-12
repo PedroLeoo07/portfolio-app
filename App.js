@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
+import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider } from './src/context/ThemeContext';
 import { LanguageProvider } from './src/context/LanguageContext';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { AchievementNotificationProvider } from './src/context/AchievementNotificationContext';
 import HomeScreen from './src/screens/HomeScreen';
 import AboutScreen from './src/screens/AboutScreen';
@@ -14,12 +16,15 @@ import ProjectsScreen from './src/screens/ProjectsScreen';
 import ContactScreen from './src/screens/ContactScreen';
 import AchievementsScreen from './src/screens/AchievementsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import LoadingScreen from './src/components/LoadingScreen';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from './src/context/ThemeContext';
 import { useLanguage } from './src/context/LanguageContext';
 
 const Tab = createBottomTabNavigator();
 const Drawer = createDrawerNavigator();
+const Stack = createStackNavigator();
 
 function TabNavigator() {
   const { theme } = useTheme();
@@ -112,16 +117,37 @@ function TabNavigator() {
   );
 }
 
+// Componente de navegação com autenticação
+function AppNavigator() {
+  const { isAuthenticated, loading } = useAuth();
+  
+  if (loading) {
+    return <LoadingScreen />;
+  }
+  
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {isAuthenticated ? (
+        <Stack.Screen name="MainApp" component={MainNavigator} />
+      ) : (
+        <Stack.Screen name="Login" component={LoginScreen} />
+      )}
+    </Stack.Navigator>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <AchievementNotificationProvider>
-          <NavigationContainer>
-            <StatusBar style="auto" />
-            <MainNavigator />
-          </NavigationContainer>
-        </AchievementNotificationProvider>
+        <AuthProvider>
+          <AchievementNotificationProvider>
+            <NavigationContainer>
+              <StatusBar style="auto" />
+              <AppNavigator />
+            </NavigationContainer>
+          </AchievementNotificationProvider>
+        </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

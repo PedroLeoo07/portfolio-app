@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DatabaseService from './DatabaseService';
 
 // Sistema global de notificações de conquistas
 let achievementNotificationCallback = null;
@@ -111,14 +112,22 @@ class AchievementService {
 
   static async unlockAchievement(achievementId) {
     try {
-      const stored = await AsyncStorage.getItem('achievements');
-      const achievements = stored ? JSON.parse(stored) : this.achievements;
+      // Inicializar banco de dados
+      await DatabaseService.initialize();
       
-      if (achievements[achievementId] && !achievements[achievementId].unlocked) {
-        achievements[achievementId].unlocked = true;
-        achievements[achievementId].unlockedAt = new Date().toISOString();
+      // Tentar desbloquear no SQLite primeiro
+      const unlocked = await DatabaseService.unlockAchievement(achievementId);
+      
+      if (unlocked) {
+        // Sincronizar com AsyncStorage para compatibilidade
+        const stored = await AsyncStorage.getItem('achievements');
+        const achievements = stored ? JSON.parse(stored) : this.achievements;
         
-        await AsyncStorage.setItem('achievements', JSON.stringify(achievements));
+        if (achievements[achievementId]) {
+          achievements[achievementId].unlocked = true;
+          achievements[achievementId].unlockedAt = new Date().toISOString();
+          await AsyncStorage.setItem('achievements', JSON.stringify(achievements));
+        }
         
         // Carregar serviços se necessário
         await loadServices();
@@ -133,14 +142,22 @@ class AchievementService {
           }
         }
         
+        // Buscar dados da conquista do SQLite
+        const achievement = await DatabaseService.getAchievement(achievementId);
+        
         // Notificação no app
-        const achievement = achievements[achievementId];
-        if (achievementNotificationCallback) {
-          achievementNotificationCallback(achievement);
+        if (achievementNotificationCallback && achievement) {
+          achievementNotificationCallback({
+            id: achievement.achievement_id,
+            title: achievement.title,
+            description: achievement.description,
+            icon: achievement.icon,
+            unlocked: true
+          });
         }
         
         // Notificação push (apenas se o app estiver em background)
-        if (NotificationService) {
+        if (NotificationService && achievement) {
           try {
             await NotificationService.scheduleNotificationAsync({
               content: {
@@ -227,6 +244,15 @@ class AchievementService {
 
   static async getAchievementProgress() {
     try {
+      // Usar SQLite primeiro, fallback para AsyncStorage
+      await DatabaseService.initialize();
+      const progress = await DatabaseService.getAchievementProgress();
+      
+      if (progress.achievements.length > 0) {
+        return progress;
+      }
+      
+      // Fallback para AsyncStorage (para compatibilidade)
       const stored = await AsyncStorage.getItem('achievements');
       const achievements = stored ? JSON.parse(stored) : this.achievements;
       

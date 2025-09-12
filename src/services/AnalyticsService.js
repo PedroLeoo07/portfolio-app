@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DatabaseService from './DatabaseService';
 
 class AnalyticsService {
   static async trackScreenView(screenName) {
@@ -71,6 +72,11 @@ class AnalyticsService {
 
   static async storeEvent(event) {
     try {
+      // Usar SQLite primeiro
+      await DatabaseService.initialize();
+      await DatabaseService.logEvent(event.type, event);
+      
+      // Manter compatibilidade com AsyncStorage
       const existingEvents = await AsyncStorage.getItem('analytics_events');
       const events = existingEvents ? JSON.parse(existingEvents) : [];
       
@@ -134,6 +140,24 @@ class AnalyticsService {
     } catch (error) {
       console.log('Error getting usage report:', error);
       return {};
+    }
+  }
+
+  // Método genérico para rastrear eventos
+  static async trackEvent(eventName, eventData = {}) {
+    try {
+      const timestamp = new Date().toISOString();
+      const event = {
+        type: 'custom_event',
+        event_name: eventName,
+        event_data: eventData,
+        timestamp,
+      };
+
+      await this.storeEvent(event);
+      console.log(`📊 Analytics: ${eventName} tracked with data:`, eventData);
+    } catch (error) {
+      console.log('Analytics error:', error);
     }
   }
 }

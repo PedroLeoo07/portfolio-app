@@ -19,6 +19,7 @@ import AnimatedButton from '../components/AnimatedButton';
 import ParticleBackground from '../components/ParticleBackground';
 import GlassMorphismCard from '../components/GlassMorphismCard';
 import AnalyticsService from '../services/AnalyticsService';
+import SQLiteTestComponent from '../components/SQLiteTestComponent';
 import AchievementService from '../services/AchievementService';
 import FeedbackService from '../services/FeedbackService';
 
@@ -248,6 +249,11 @@ const HomeScreen = () => {
                 <Ionicons name="chatbubble" size={28} color="#ffffff" />
               </LinearGradient>
             </TouchableOpacity>
+
+            {/* Componente de teste SQLite - remover depois */}
+            <AnimatedCard delay={800}>
+              <SQLiteTestComponent />
+            </AnimatedCard>
           </LinearGradient>
         </ScrollView>
       </ParticleBackground>

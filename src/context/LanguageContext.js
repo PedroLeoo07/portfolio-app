@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DatabaseService from '../services/DatabaseService';
 
 // Importar serviços (lazy loading para evitar dependências circulares)
 let AnalyticsService, AchievementService, FeedbackService;
@@ -97,6 +98,15 @@ const translations = {
     tabSkills: 'Habilidades',
     tabProjects: 'Projetos',
     tabContact: 'Contato',
+    
+    // Account & Auth
+    account: 'Conta',
+    manageAccount: 'Gerencie as configurações da sua conta',
+    loggedIn: 'Conectado',
+    logout: 'Sair',
+    confirmLogout: 'Confirmar Logout',
+    logoutMessage: 'Tem certeza que deseja sair?',
+    logoutError: 'Erro ao fazer logout. Tente novamente.',
     
     // Common
     save: 'Salvar',
@@ -216,6 +226,15 @@ const translations = {
     tabProjects: 'Projects',
     tabContact: 'Contact',
     
+    // Account & Auth
+    account: 'Account',
+    manageAccount: 'Manage your account settings',
+    loggedIn: 'Logged in',
+    logout: 'Logout',
+    confirmLogout: 'Confirm Logout',
+    logoutMessage: 'Are you sure you want to logout?',
+    logoutError: 'Error logging out. Please try again.',
+    
     // Common
     save: 'Save',
     cancel: 'Cancel',
@@ -260,17 +279,30 @@ export const LanguageProvider = ({ children }) => {
   const [language, setLanguage] = useState('pt');
 
   useEffect(() => {
-    loadLanguage();
+    initializeLanguage();
   }, []);
 
-  const loadLanguage = async () => {
+  const initializeLanguage = async () => {
     try {
-      const savedLanguage = await AsyncStorage.getItem('portfolio-lang');
-      if (savedLanguage !== null) {
-        setLanguage(savedLanguage);
-      }
+      // Inicializar banco de dados (caso ainda não tenha sido)
+      await DatabaseService.initialize();
+      
+      // Carregar idioma do banco de dados
+      const savedLanguage = await DatabaseService.getSetting('language', 'pt');
+      setLanguage(savedLanguage);
+      
+      console.log('✅ Idioma carregado do banco:', savedLanguage);
     } catch (error) {
-      console.log('Error loading language:', error);
+      console.log('❌ Erro ao carregar idioma do banco, usando AsyncStorage:', error);
+      // Fallback para AsyncStorage se houver erro
+      try {
+        const fallbackLanguage = await AsyncStorage.getItem('portfolio-lang');
+        if (fallbackLanguage !== null) {
+          setLanguage(fallbackLanguage);
+        }
+      } catch (fallbackError) {
+        console.log('Erro no fallback:', fallbackError);
+      }
     }
   };
 
@@ -278,17 +310,41 @@ export const LanguageProvider = ({ children }) => {
     setLanguage(lang);
     
     try {
+      // Salvar no banco de dados SQLite
+      await DatabaseService.setSetting('language', lang, 'localization');
+      
+      // Também manter no AsyncStorage como backup
       await AsyncStorage.setItem('portfolio-lang', lang);
       
-      // Carregar serviços e rastrear mudança de idioma
+      // Registrar evento de analytics
+      await DatabaseService.logEvent('language_changed', { 
+        language: lang,
+        previous_language: language,
+        timestamp: new Date().toISOString()
+      });
+      
+      // Desbloquear conquista de poliglota
+      const achievement = await DatabaseService.getAchievement('polyglot');
+      if (achievement && !achievement.unlocked) {
+        await DatabaseService.unlockAchievement('polyglot');
+        console.log('🏆 Conquista desbloqueada: Poliglota');
+      }
+      
+      // Carregar serviços para feedback háptico
       await loadServices();
-      if (AnalyticsService && AchievementService && FeedbackService) {
-        AnalyticsService.trackEvent('language_changed', { language: lang });
-        AchievementService.checkAchievement('polyglot');
+      if (FeedbackService) {
         FeedbackService.impact('light');
       }
+      
+      console.log('✅ Idioma salvo no banco:', lang);
     } catch (error) {
-      console.log('Error saving language:', error);
+      console.log('❌ Erro ao salvar idioma:', error);
+      // Fallback para AsyncStorage
+      try {
+        await AsyncStorage.setItem('portfolio-lang', lang);
+      } catch (fallbackError) {
+        console.log('Erro no fallback:', fallbackError);
+      }
     }
   };
 

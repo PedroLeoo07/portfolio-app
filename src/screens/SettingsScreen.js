@@ -17,18 +17,21 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Slider from '@react-native-community/slider';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { globalStyles } from '../styles/globalStyles';
 import Header from '../components/Header';
 import AnimatedCard from '../components/AnimatedCard';
 import FeedbackService from '../services/FeedbackService';
 import AnalyticsService from '../services/AnalyticsService';
 import AchievementService from '../services/AchievementService';
+import DatabaseService from '../services/DatabaseService';
 
 const { width } = Dimensions.get('window');
 
 const SettingsScreen = () => {
   const { theme, isDark, toggleTheme } = useTheme();
   const { language, changeLanguage, t } = useLanguage();
+  const { user, logout, getUserStats } = useAuth();
   const styles = globalStyles(theme);
 
   const [settings, setSettings] = useState({
@@ -69,9 +72,30 @@ const SettingsScreen = () => {
 
   const loadSettings = async () => {
     try {
-      const savedSettings = await AsyncStorage.getItem('app_settings');
-      if (savedSettings) {
-        setSettings({ ...settings, ...JSON.parse(savedSettings) });
+      // Inicializar banco de dados e carregar configurações
+      await DatabaseService.initialize();
+      const sqliteSettings = await DatabaseService.getAllSettings();
+      
+      if (Object.keys(sqliteSettings).length > 0) {
+        // Mapear configurações do SQLite para o estado local
+        const mappedSettings = {
+          hapticFeedback: sqliteSettings.haptic_feedback === 'true',
+          soundEffects: sqliteSettings.sound_effects === 'true',
+          notifications: sqliteSettings.notifications === 'true',
+          analytics: sqliteSettings.analytics === 'true',
+          particleEffects: sqliteSettings.particle_effects === 'true',
+          glassmorphism: sqliteSettings.glassmorphism === 'true',
+          animationSpeed: parseFloat(sqliteSettings.animation_speed || '1'),
+          // Manter outras configurações padrão
+          ...settings
+        };
+        setSettings(mappedSettings);
+      } else {
+        // Fallback para AsyncStorage
+        const savedSettings = await AsyncStorage.getItem('app_settings');
+        if (savedSettings) {
+          setSettings({ ...settings, ...JSON.parse(savedSettings) });
+        }
       }
     } catch (error) {
       console.log('Error loading settings:', error);
@@ -93,13 +117,67 @@ const SettingsScreen = () => {
     setSettings(newSettings);
     
     try {
+      // Salvar no SQLite primeiro
+      await DatabaseService.initialize();
+      
+      // Mapear chaves para formato do banco
+      const dbKeyMap = {
+        hapticFeedback: 'haptic_feedback',
+        soundEffects: 'sound_effects',
+        notifications: 'notifications',
+        analytics: 'analytics',
+        particleEffects: 'particle_effects',
+        glassmorphism: 'glassmorphism',
+        animationSpeed: 'animation_speed'
+      };
+      
+      const dbKey = dbKeyMap[key] || key;
+      await DatabaseService.setSetting(dbKey, value.toString());
+      
+      // Manter compatibilidade com AsyncStorage
       await AsyncStorage.setItem('app_settings', JSON.stringify(newSettings));
+      
       if (settings.hapticFeedback) {
         await FeedbackService.playHapticFeedback('light');
       }
     } catch (error) {
       console.log('Error saving settings:', error);
     }
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      t('confirmLogout'),
+      t('logoutMessage'),
+      [
+        {
+          text: t('cancel'),
+          style: 'cancel'
+        },
+        {
+          text: t('logout'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await AnalyticsService.trackEvent('user_logout', {
+                session_duration: await getUserStats()?.sessionDuration || 0
+              });
+              
+              const result = await logout();
+              if (result.success) {
+                // O usuário será redirecionado automaticamente para a tela de login
+                // devido ao estado de autenticação no AuthContext
+              } else {
+                Alert.alert(t('error'), result.error || t('logoutError'));
+              }
+            } catch (error) {
+              console.error('Logout error:', error);
+              Alert.alert(t('error'), t('logoutError'));
+            }
+          }
+        }
+      ]
+    );
   };
 
   const clearAllData = () => {
@@ -113,6 +191,11 @@ const SettingsScreen = () => {
           style: 'destructive',
           onPress: async () => {
             try {
+              // Limpar SQLite
+              await DatabaseService.initialize();
+              await DatabaseService.clearAllData();
+              
+              // Limpar AsyncStorage
               await AsyncStorage.multiRemove([
                 'app_settings',
                 'achievements',
@@ -789,6 +872,58 @@ const SettingsScreen = () => {
           >
             <Ionicons name="trash-outline" size={20} color="white" style={{ marginRight: 8 }} />
             <Text style={[styles.buttonText, { fontSize: 16 }]}>Limpar Todos os Dados</Text>
+          </TouchableOpacity>
+        </AnimatedCard>
+
+        {/* Seção de Conta */}
+        <AnimatedCard delay={900}>
+          <SectionHeader 
+            title={t('account')} 
+            icon="person-circle" 
+            subtitle={t('manageAccount')}
+          />
+          
+          <View style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingVertical: 16,
+            paddingHorizontal: 20,
+            backgroundColor: theme.colors.surface,
+            borderRadius: 12,
+            marginBottom: 16
+          }}>
+            <View style={{
+              width: 50,
+              height: 50,
+              borderRadius: 25,
+              backgroundColor: theme.colors.primary + '20',
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: 16
+            }}>
+              <Ionicons name="person" size={24} color={theme.colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.subtitle, { fontSize: 16, marginBottom: 4 }]}>
+                {user?.username || 'Leonardo Oliveira'}
+              </Text>
+              <Text style={[styles.text, { fontSize: 14, opacity: 0.7 }]}>
+                {t('loggedIn')}
+              </Text>
+            </View>
+          </View>
+          
+          <TouchableOpacity
+            style={[styles.button, { 
+              backgroundColor: theme.colors.error,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }]}
+            onPress={handleLogout}
+          >
+            <Ionicons name="log-out-outline" size={20} color="white" style={{ marginRight: 8 }} />
+            <Text style={[styles.buttonText, { fontSize: 16 }]}>{t('logout')}</Text>
           </TouchableOpacity>
         </AnimatedCard>
 

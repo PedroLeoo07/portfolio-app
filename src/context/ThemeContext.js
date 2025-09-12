@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DatabaseService from '../services/DatabaseService';
 
 // Importar serviços (lazy loading para evitar dependências circulares)
 let AnalyticsService, AchievementService, FeedbackService;
@@ -66,39 +67,76 @@ const darkTheme = {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [isDark, setIsDark] = useState(false);
+  const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
-    loadTheme();
+    initializeTheme();
   }, []);
 
-  const loadTheme = async () => {
+  const initializeTheme = async () => {
     try {
-      const savedTheme = await AsyncStorage.getItem('portfolio-theme');
-      if (savedTheme !== null) {
-        setIsDark(savedTheme === 'dark');
-      }
+      // Inicializar banco de dados
+      await DatabaseService.initialize();
+      
+      // Carregar tema do banco de dados
+      const savedTheme = await DatabaseService.getSetting('theme', 'dark');
+      setIsDark(savedTheme === 'dark');
+      
+      console.log('✅ Tema carregado do banco:', savedTheme);
     } catch (error) {
-      console.log('Error loading theme:', error);
+      console.log('❌ Erro ao carregar tema do banco, usando AsyncStorage:', error);
+      // Fallback para AsyncStorage se houver erro
+      try {
+        const fallbackTheme = await AsyncStorage.getItem('portfolio-theme');
+        if (fallbackTheme !== null) {
+          setIsDark(fallbackTheme === 'dark');
+        }
+      } catch (fallbackError) {
+        console.log('Erro no fallback:', fallbackError);
+      }
     }
   };
 
   const toggleTheme = async () => {
     const newTheme = !isDark;
+    const themeValue = newTheme ? 'dark' : 'light';
     setIsDark(newTheme);
     
     try {
-      await AsyncStorage.setItem('portfolio-theme', newTheme ? 'dark' : 'light');
+      // Salvar no banco de dados SQLite
+      await DatabaseService.setSetting('theme', themeValue, 'appearance');
       
-      // Carregar serviços e rastrear mudança de tema
+      // Também manter no AsyncStorage como backup
+      await AsyncStorage.setItem('portfolio-theme', themeValue);
+      
+      // Registrar evento de analytics
+      await DatabaseService.logEvent('theme_changed', { 
+        theme: themeValue,
+        timestamp: new Date().toISOString()
+      });
+      
+      // Desbloquear conquista
+      const achievement = await DatabaseService.getAchievement('theme_switcher');
+      if (achievement && !achievement.unlocked) {
+        await DatabaseService.unlockAchievement('theme_switcher');
+        console.log('🏆 Conquista desbloqueada: Mudança de Tema');
+      }
+      
+      // Carregar serviços para feedback háptico
       await loadServices();
-      if (AnalyticsService && AchievementService && FeedbackService) {
-        AnalyticsService.trackEvent('theme_changed', { theme: newTheme ? 'dark' : 'light' });
-        AchievementService.checkAchievement('theme_switcher');
+      if (FeedbackService) {
         FeedbackService.impact('light');
       }
+      
+      console.log('✅ Tema salvo no banco:', themeValue);
     } catch (error) {
-      console.log('Error saving theme:', error);
+      console.log('❌ Erro ao salvar tema:', error);
+      // Fallback para AsyncStorage
+      try {
+        await AsyncStorage.setItem('portfolio-theme', themeValue);
+      } catch (fallbackError) {
+        console.log('Erro no fallback:', fallbackError);
+      }
     }
   };
 
