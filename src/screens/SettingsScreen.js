@@ -508,6 +508,68 @@ const SettingsScreen = () => {
           />
         </AnimatedCard>
 
+        {/* Seção de Idioma */}
+        <AnimatedCard delay={250}>
+          <SectionHeader 
+            title={t('language')}
+            icon="language" 
+            subtitle="Choose your preferred language"
+          />
+          
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              padding: 16,
+              backgroundColor: language === 'pt' ? `${theme.colors.primary}20` : theme.colors.card,
+              borderRadius: 12,
+              marginBottom: 12,
+              borderWidth: language === 'pt' ? 2 : 1,
+              borderColor: language === 'pt' ? theme.colors.primary : theme.colors.border,
+            }}
+            onPress={() => changeLanguage('pt')}
+          >
+            <Text style={{ fontSize: 24, marginRight: 12 }}>🇧🇷</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.subtitle, { marginBottom: 4, fontSize: 16 }]}>
+                {t('portuguese')}
+              </Text>
+              <Text style={[styles.text, { fontSize: 14, opacity: 0.7 }]}>
+                Português (Brasil)
+              </Text>
+            </View>
+            {language === 'pt' && (
+              <Ionicons name="checkmark-circle" size={24} color={theme.colors.primary} />
+            )}
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              padding: 16,
+              backgroundColor: language === 'en' ? `${theme.colors.primary}20` : theme.colors.card,
+              borderRadius: 12,
+              borderWidth: language === 'en' ? 2 : 1,
+              borderColor: language === 'en' ? theme.colors.primary : theme.colors.border,
+            }}
+            onPress={() => changeLanguage('en')}
+          >
+            <Text style={{ fontSize: 24, marginRight: 12 }}>🇺🇸</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.subtitle, { marginBottom: 4, fontSize: 16 }]}>
+                {t('english')}
+              </Text>
+              <Text style={[styles.text, { fontSize: 14, opacity: 0.7 }]}>
+                English (United States)
+              </Text>
+            </View>
+            {language === 'en' && (
+              <Ionicons name="checkmark-circle" size={24} color={theme.colors.primary} />
+            )}
+          </TouchableOpacity>
+        </AnimatedCard>
+
         {/* Seção de Privacidade & Segurança */}
         <AnimatedCard delay={300}>
           <SectionHeader 

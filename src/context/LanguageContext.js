@@ -107,6 +107,14 @@ const translations = {
     error: 'Erro',
     success: 'Sucesso',
     warning: 'Aviso',
+    
+    // Additional strings that might not be translated
+    title: 'Título',
+    description: 'Descrição',
+    back: 'Voltar',
+    next: 'Próximo',
+    complete: 'Completo',
+    incomplete: 'Incompleto',
   },
   en: {
     // Navigation
@@ -197,6 +205,14 @@ const translations = {
     error: 'Error',
     success: 'Success',
     warning: 'Warning',
+    
+    // Additional strings that might not be translated
+    title: 'Title',
+    description: 'Description',
+    back: 'Back',
+    next: 'Next',
+    complete: 'Complete',
+    incomplete: 'Incomplete',
   },
 };
 
